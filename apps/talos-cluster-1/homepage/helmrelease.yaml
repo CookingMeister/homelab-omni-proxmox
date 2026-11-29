@@ -104,6 +104,10 @@ spec:
                 icon: cilium.png
 
         - Apps:
+            - BentoPDF:
+                href: https://bentopdf.home.fullstackchef.dev
+                description: PDF toolkit (runs in the browser)
+                icon: bentopdf.png
             - ConvertX:
                 href: https://convertx.home.fullstackchef.dev
                 description: File converter

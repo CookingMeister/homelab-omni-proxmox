@@ -15,6 +15,7 @@ configMapGenerator:
   - name: autokuma-monitors
     namespace: uptime-kuma
     files:
+      - monitors/cluster-bentopdf.json
       - monitors/cluster-convertx.json
       - monitors/cluster-homepage.json
       - monitors/cluster-hubble-ui.json
@@ -40,6 +41,7 @@ configMapGenerator:
       - monitors/proxmox-pve-lenovo-01.json
       - monitors/proxmox-pve.json
       - monitors/proxmox.json
+      - monitors/public-bentopdf.json
       - monitors/public-convertx.json
       - monitors/public-homepage.json
       - monitors/public-linkding.json

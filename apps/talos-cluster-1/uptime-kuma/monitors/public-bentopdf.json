@@ -1,0 +1,8 @@
+{
+  "type": "http",
+  "name": "BentoPDF",
+  "parent_name": "public",
+  "url": "https://bentopdf.home.fullstackchef.dev/",
+  "interval": 60,
+  "max_retries": 2
+}

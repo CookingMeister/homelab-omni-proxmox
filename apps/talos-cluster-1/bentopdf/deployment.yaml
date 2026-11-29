@@ -1,0 +1,79 @@
+---
+# BentoPDF, a PDF toolkit (merge, split, compress, OCR, sign, ...). Every tool
+# runs in the browser via WebAssembly; the pod is only nginx serving static
+# files, so PDFs never reach the cluster. Stateless: no volume, and the pod can
+# move freely between nodes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bentopdf
+  namespace: bentopdf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bentopdf
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bentopdf
+    spec:
+      # BentoPDF never talks to the Kubernetes API, so do not hand it a token.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bentopdf
+          # The "-simple" image is upstream's recommended self-hosted build:
+          # every tool, without the bentopdf.com marketing pages. Built on
+          # nginx-unprivileged (uid 101, port 8080). Renovate bumps this tag.
+          image: ghcr.io/alam00000/bentopdf-simple:v2.8.12
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 30
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 60
+          # Nodes under-report memory to the scheduler because of Proxmox
+          # ballooning, so requests are declared. nginx serving static files
+          # needs very little; the heavy lifting happens in the browser.
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bentopdf
+  namespace: bentopdf
+  annotations:
+    # Cilium L2 announcements hand out this address from lan-pool
+    # (infrastructure/configs/cilium-l2.yaml). Pinned so the Traefik LXC
+    # backend address stays stable across redeploys.
+    io.cilium/lb-ipam-ips: "192.168.0.24"
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: bentopdf
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
