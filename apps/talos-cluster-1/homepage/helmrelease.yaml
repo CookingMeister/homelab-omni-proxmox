@@ -112,6 +112,10 @@ spec:
                 href: https://convertx.home.fullstackchef.dev
                 description: File converter
                 icon: convertx.png
+            - IT-Tools:
+                href: https://it-tools.home.fullstackchef.dev
+                description: Developer utilities
+                icon: it-tools.png
             - Smart Paywall Proxy:
                 # LAN only: the Traefik route must never be published publicly.
                 href: https://bypass.home.fullstackchef.dev

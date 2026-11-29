@@ -19,6 +19,7 @@ configMapGenerator:
       - monitors/cluster-convertx.json
       - monitors/cluster-homepage.json
       - monitors/cluster-hubble-ui.json
+      - monitors/cluster-it-tools.json
       - monitors/cluster-linkding.json
       - monitors/cluster-searxng.json
       - monitors/cluster-smart-paywall-proxy.json
@@ -44,6 +45,7 @@ configMapGenerator:
       - monitors/public-bentopdf.json
       - monitors/public-convertx.json
       - monitors/public-homepage.json
+      - monitors/public-it-tools.json
       - monitors/public-linkding.json
       - monitors/public-proxmox-nas.json
       - monitors/public-proxmox.json

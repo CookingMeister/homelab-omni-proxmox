@@ -1,0 +1,117 @@
+---
+# IT-Tools, a collection of developer utilities (encoders, hash and UUID
+# generators, converters, ...). Everything runs in the browser; the pod only
+# serves static files. Stateless: no volume. Replaces the community-script
+# LXC 103 (alpine-it-tools) on elitebook1.
+#
+# Upstream's image has not been rebuilt since 2024-10, so its nginx is two
+# years out of date and runs as root on port 80. Instead, an init container
+# copies the built site out of that image into an emptyDir, and a current
+# nginx-unprivileged serves it as uid 101.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: it-tools
+  namespace: it-tools
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: it-tools
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: it-tools
+    spec:
+      # IT-Tools never talks to the Kubernetes API, so do not hand it a token.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: copy-site
+          # Tags are YYYY.M.D-<commit>; renovate.json has a regex-versioning
+          # rule so the commit suffix does not stall updates.
+          image: ghcr.io/corentinth/it-tools:2024.10.22-7ca5933
+          command: ["cp", "-R", "/usr/share/nginx/html/.", "/site/"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: site
+              mountPath: /site
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+      containers:
+        - name: nginx
+          image: quay.io/nginx/nginx-unprivileged:1.30.8-alpine-slim
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: site
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 30
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 60
+          # Nodes under-report memory to the scheduler because of Proxmox
+          # ballooning, so requests are declared. Static files need very little.
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+      volumes:
+        - name: site
+          emptyDir: {}
+        - name: nginx-conf
+          configMap:
+            name: it-tools-nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: it-tools
+  namespace: it-tools
+  annotations:
+    # Cilium L2 announcements hand out this address from lan-pool
+    # (infrastructure/configs/cilium-l2.yaml). Pinned so the Traefik LXC
+    # backend address stays stable across redeploys.
+    io.cilium/lb-ipam-ips: "192.168.0.25"
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: it-tools
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

@@ -5,6 +5,7 @@ resources:
   - bentopdf
   - convertx
   - homepage
+  - it-tools
   - linkding
   - searxng
   - smart-paywall-proxy
