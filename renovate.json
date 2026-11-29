@@ -81,6 +81,12 @@
       "description": "Flux's own controllers are upgraded with `flux bootstrap`, which rewrites gotk-components.yaml. Renovate must not edit that file or the two will fight.",
       "matchFileNames": ["clusters/**/flux-system/**"],
       "enabled": false
+    },
+    {
+      "description": "Renovate offers notification.toolkit.fluxcd.io/v1 for Alert and Provider, but the installed notification-controller (v1.9.4) only serves v1beta3 for those kinds; the 2026-11-25 bump broke infra-configs until it was reverted in 7c55763. Remove this rule after upgrading Flux to a release that serves v1.",
+      "matchDatasources": ["kubernetes-api"],
+      "matchPackageNames": ["/^(Alert|Provider)$/i"],
+      "enabled": false
     }
   ]
 }
