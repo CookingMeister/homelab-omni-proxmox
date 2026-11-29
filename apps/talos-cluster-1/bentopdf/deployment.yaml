@@ -21,7 +21,11 @@ spec:
       # BentoPDF never talks to the Kubernetes API, so do not hand it a token.
       automountServiceAccountToken: false
       securityContext:
+        # The image sets USER by name (nginx), which kubelet cannot check
+        # against runAsNonRoot, so state nginx-unprivileged's numeric IDs.
         runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
         seccompProfile:
           type: RuntimeDefault
       containers:
