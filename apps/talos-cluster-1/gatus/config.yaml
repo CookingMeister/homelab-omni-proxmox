@@ -15,9 +15,12 @@ ui:
   default-sort-by: group
 
 # Shared settings, merged into each endpoint with `<<: *name`.
+# A request that fails outright (TLS, timeout, refused) records status 0, so
+# a bare "< 400" would pass it: require a real 2xx/3xx response.
 x-http: &http
   interval: 60s
   conditions:
+    - "[STATUS] >= 200"
     - "[STATUS] < 400"
     - "[RESPONSE_TIME] < 5000"
 
@@ -27,6 +30,7 @@ x-proxmox: &proxmox
   client:
     insecure: true
   conditions:
+    - "[STATUS] >= 200"
     - "[STATUS] < 400"
 
 x-dns: &dns
