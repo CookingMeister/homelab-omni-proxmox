@@ -31,6 +31,7 @@ configMapGenerator:
       - monitors/cluster-vaultwarden.json
       - monitors/cluster-vikunja.json
       - monitors/cluster.json
+      - monitors/homelab-authentik.json
       - monitors/homelab-jellyfin.json
       - monitors/homelab.json
       - monitors/infra-adguard-dns.json
@@ -47,6 +48,7 @@ configMapGenerator:
       - monitors/proxmox-pve-lenovo-01.json
       - monitors/proxmox-pve.json
       - monitors/proxmox.json
+      - monitors/public-authentik.json
       - monitors/public-bentopdf.json
       - monitors/public-convertx.json
       - monitors/public-excalidraw.json

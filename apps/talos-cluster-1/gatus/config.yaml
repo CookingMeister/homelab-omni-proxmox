@@ -58,6 +58,7 @@ endpoints:
   - { <<: *http, group: Cluster (LAN), name: Vikunja, url: "http://192.168.0.26:3456/api/v1/info" }
 
   # --- The same apps through Traefik and their public hostnames ---
+  - { <<: *http, group: Public (via Traefik), name: Authentik, url: "https://auth.home.fullstackchef.dev/-/health/live/" }
   - { <<: *http, group: Public (via Traefik), name: BentoPDF, url: "https://bentopdf.home.fullstackchef.dev/" }
   - { <<: *http, group: Public (via Traefik), name: ConvertX, url: "https://convertx.home.fullstackchef.dev/" }
   - { <<: *http, group: Public (via Traefik), name: Excalidraw, url: "https://excalidraw.home.fullstackchef.dev/" }
@@ -85,6 +86,7 @@ endpoints:
     interval: 60s
     conditions:
       - "[CONNECTED] == true"
+  - { <<: *http, group: Homelab (outside cluster), name: Authentik, url: "http://192.168.0.197:9000/-/health/live/" }
   - { <<: *http, group: Homelab (outside cluster), name: Jellyfin, url: "https://jellyfin.home.fullstackchef.dev/health" }
 
   # --- Proxmox hosts ---

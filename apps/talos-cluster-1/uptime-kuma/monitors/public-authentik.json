@@ -1,0 +1,8 @@
+{
+  "type": "http",
+  "name": "Authentik",
+  "parent_name": "public",
+  "url": "https://auth.home.fullstackchef.dev/-/health/live/",
+  "interval": 60,
+  "max_retries": 2
+}

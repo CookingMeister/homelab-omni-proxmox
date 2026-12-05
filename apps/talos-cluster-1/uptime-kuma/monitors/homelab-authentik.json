@@ -1,0 +1,8 @@
+{
+  "type": "http",
+  "name": "Authentik",
+  "parent_name": "homelab",
+  "url": "http://192.168.0.197:9000/-/health/live/",
+  "interval": 60,
+  "max_retries": 2
+}
