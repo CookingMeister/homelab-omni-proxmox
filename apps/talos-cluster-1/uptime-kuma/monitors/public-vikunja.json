@@ -1,0 +1,8 @@
+{
+  "type": "http",
+  "name": "Vikunja",
+  "parent_name": "public",
+  "url": "https://vikunja.home.fullstackchef.dev/api/v1/info",
+  "interval": 60,
+  "max_retries": 2
+}

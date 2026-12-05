@@ -1,0 +1,19 @@
+---
+# Everything Vikunja keeps lives in /data: the SQLite database (users, lists,
+# tasks) and uploaded task attachments under files/. TrueNAS iSCSI rather
+# than NFS because SQLite over NFS is a corruption risk. truenas-iscsi
+# reclaims with Delete: deleting this claim deletes the data, so it is
+# declared here where nothing else removes it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vikunja-data
+  namespace: vikunja
+spec:
+  storageClassName: truenas-iscsi
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    # Tasks are tiny; this is mostly headroom for attachments (20MB max each).
+    requests:
+      storage: 2Gi

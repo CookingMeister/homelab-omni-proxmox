@@ -1,0 +1,8 @@
+{
+  "type": "http",
+  "name": "Vikunja",
+  "parent_name": "cluster",
+  "url": "http://192.168.0.26:3456/api/v1/info",
+  "interval": 60,
+  "max_retries": 2
+}

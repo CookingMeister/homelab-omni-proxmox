@@ -17,6 +17,8 @@ configMapGenerator:
     files:
       - monitors/cluster-bentopdf.json
       - monitors/cluster-convertx.json
+      - monitors/cluster-excalidraw.json
+      - monitors/cluster-gatus.json
       - monitors/cluster-homepage.json
       - monitors/cluster-hubble-ui.json
       - monitors/cluster-it-tools.json
@@ -25,6 +27,7 @@ configMapGenerator:
       - monitors/cluster-smart-paywall-proxy.json
       - monitors/cluster-termix.json
       - monitors/cluster-vaultwarden.json
+      - monitors/cluster-vikunja.json
       - monitors/cluster.json
       - monitors/homelab-jellyfin.json
       - monitors/homelab.json
@@ -44,6 +47,8 @@ configMapGenerator:
       - monitors/proxmox.json
       - monitors/public-bentopdf.json
       - monitors/public-convertx.json
+      - monitors/public-excalidraw.json
+      - monitors/public-gatus.json
       - monitors/public-homepage.json
       - monitors/public-it-tools.json
       - monitors/public-linkding.json
@@ -54,4 +59,5 @@ configMapGenerator:
       - monitors/public-termix.json
       - monitors/public-truenas.json
       - monitors/public-vaultwarden.json
+      - monitors/public-vikunja.json
       - monitors/public.json

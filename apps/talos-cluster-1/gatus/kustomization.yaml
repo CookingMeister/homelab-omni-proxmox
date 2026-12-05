@@ -1,0 +1,13 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - storage.yaml
+  - deployment.yaml
+configMapGenerator:
+  # Hash-suffixed name, so editing config.yaml rolls the pod.
+  - name: gatus-config
+    namespace: gatus
+    files:
+      - config.yaml

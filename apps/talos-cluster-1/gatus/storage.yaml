@@ -1,0 +1,17 @@
+---
+# Gatus keeps check results and uptime history in one SQLite file. Losing it
+# only loses history (the checks themselves are config.yaml in Git), but
+# SQLite still belongs on iSCSI rather than NFS.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gatus-data
+  namespace: gatus
+spec:
+  storageClassName: truenas-iscsi
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    # The zvol blocksize makes anything under 1Gi pointless.
+    requests:
+      storage: 1Gi

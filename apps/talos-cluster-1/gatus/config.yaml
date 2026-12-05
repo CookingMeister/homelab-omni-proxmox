@@ -1,0 +1,92 @@
+# Gatus configuration: every check shown on the status page. Add or change an
+# endpoint here and Flux rolls the pod (the ConfigMap name is hash-suffixed).
+# Reference: https://github.com/TwiN/gatus#configuration
+#
+# Mirrors the Uptime Kuma monitors in ../uptime-kuma/monitors, grouped the
+# same way. Gatus expands ${VAR} from the environment, so avoid a literal $.
+
+storage:
+  type: sqlite
+  path: /data/data.db
+
+ui:
+  title: Homelab status
+  header: Homelab status
+  default-sort-by: group
+
+# Shared settings, merged into each endpoint with `<<: *name`.
+x-http: &http
+  interval: 60s
+  conditions:
+    - "[STATUS] < 400"
+    - "[RESPONSE_TIME] < 5000"
+
+# Proxmox web UIs use self-signed certificates.
+x-proxmox: &proxmox
+  interval: 60s
+  client:
+    insecure: true
+  conditions:
+    - "[STATUS] < 400"
+
+x-dns: &dns
+  interval: 60s
+  dns:
+    query-name: cloudflare.com
+    query-type: A
+  conditions:
+    - "[DNS_RCODE] == NOERROR"
+
+endpoints:
+  # --- Cluster apps, straight to their LoadBalancer IPs (LAN) ---
+  - { <<: *http, group: Cluster (LAN), name: BentoPDF, url: "http://192.168.0.24:8080/" }
+  - { <<: *http, group: Cluster (LAN), name: ConvertX, url: "http://192.168.0.21:3000/" }
+  - { <<: *http, group: Cluster (LAN), name: Excalidraw, url: "http://192.168.0.28:8080/" }
+  - { <<: *http, group: Cluster (LAN), name: Homepage, url: "http://192.168.0.15:3000/" }
+  - { <<: *http, group: Cluster (LAN), name: Hubble UI, url: "http://192.168.0.16/" }
+  - { <<: *http, group: Cluster (LAN), name: IT-Tools, url: "http://192.168.0.25:8080/" }
+  - { <<: *http, group: Cluster (LAN), name: linkding, url: "http://192.168.0.17:9090/health" }
+  - { <<: *http, group: Cluster (LAN), name: SearXNG, url: "http://192.168.0.20:8080/healthz" }
+  - { <<: *http, group: Cluster (LAN), name: Smart Paywall Proxy, url: "http://192.168.0.22:3000/health" }
+  - { <<: *http, group: Cluster (LAN), name: Termix, url: "http://192.168.0.19:8080/health" }
+  - { <<: *http, group: Cluster (LAN), name: Uptime Kuma, url: "http://192.168.0.18:3001/" }
+  - { <<: *http, group: Cluster (LAN), name: Vaultwarden, url: "http://192.168.0.23/alive" }
+  - { <<: *http, group: Cluster (LAN), name: Vikunja, url: "http://192.168.0.26:3456/api/v1/info" }
+
+  # --- The same apps through Traefik and their public hostnames ---
+  - { <<: *http, group: Public (via Traefik), name: BentoPDF, url: "https://bentopdf.home.fullstackchef.dev/" }
+  - { <<: *http, group: Public (via Traefik), name: ConvertX, url: "https://convertx.home.fullstackchef.dev/" }
+  - { <<: *http, group: Public (via Traefik), name: Excalidraw, url: "https://excalidraw.home.fullstackchef.dev/" }
+  - { <<: *http, group: Public (via Traefik), name: Homepage, url: "https://k8s.home.fullstackchef.dev/" }
+  - { <<: *http, group: Public (via Traefik), name: IT-Tools, url: "https://it-tools.home.fullstackchef.dev/" }
+  - { <<: *http, group: Public (via Traefik), name: linkding, url: "https://links.home.fullstackchef.dev/health" }
+  - { <<: *http, group: Public (via Traefik), name: Proxmox, url: "https://proxmox.home.fullstackchef.dev/" }
+  - { <<: *http, group: Public (via Traefik), name: Proxmox NAS, url: "https://proxmox-nas.home.fullstackchef.dev/" }
+  - { <<: *http, group: Public (via Traefik), name: SearXNG, url: "https://search.home.fullstackchef.dev/healthz" }
+  - { <<: *http, group: Public (via Traefik), name: Smart Paywall Proxy, url: "https://bypass.home.fullstackchef.dev/health" }
+  - { <<: *http, group: Public (via Traefik), name: Termix, url: "https://termix.home.fullstackchef.dev/health" }
+  - { <<: *http, group: Public (via Traefik), name: TrueNAS, url: "https://truenas.home.fullstackchef.dev/" }
+  - { <<: *http, group: Public (via Traefik), name: Vaultwarden, url: "https://vaultwarden.home.fullstackchef.dev/alive" }
+  - { <<: *http, group: Public (via Traefik), name: Vikunja, url: "https://vikunja.home.fullstackchef.dev/api/v1/info" }
+
+  # --- Infrastructure outside the cluster ---
+  - { <<: *dns, group: Infrastructure, name: OPNsense DNS, url: "192.168.0.1" }
+  - { <<: *dns, group: Infrastructure, name: Pi-hole DNS, url: "192.168.0.8" }
+  - { <<: *dns, group: Infrastructure, name: Pi-hole 2 DNS, url: "192.168.0.5" }
+  - { <<: *dns, group: Infrastructure, name: AdGuard Home DNS, url: "192.168.0.14" }
+  - { <<: *http, group: Infrastructure, name: Omni, url: "https://omni.fullstackchef.dev/" }
+  - group: Infrastructure
+    name: Traefik (LXC)
+    url: "tcp://192.168.0.217:443"
+    interval: 60s
+    conditions:
+      - "[CONNECTED] == true"
+  - { <<: *http, group: Homelab (outside cluster), name: Jellyfin, url: "https://jellyfin.home.fullstackchef.dev/health" }
+
+  # --- Proxmox hosts ---
+  - { <<: *proxmox, group: Proxmox hosts, name: elitebook1, url: "https://192.168.0.100:8006/" }
+  - { <<: *proxmox, group: Proxmox hosts, name: lenovo1, url: "https://192.168.0.94:8006/" }
+  - { <<: *proxmox, group: Proxmox hosts, name: pve, url: "https://192.168.0.101:8006/" }
+  - { <<: *proxmox, group: Proxmox hosts, name: pve-dell-01, url: "https://192.168.0.88:8006/" }
+  - { <<: *proxmox, group: Proxmox hosts, name: pve-dell-02, url: "https://192.168.0.102:8006/" }
+  - { <<: *proxmox, group: Proxmox hosts, name: pve-lenovo-01, url: "https://192.168.0.200:8006/" }

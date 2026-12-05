@@ -112,6 +112,14 @@ spec:
                 href: https://convertx.home.fullstackchef.dev
                 description: File converter
                 icon: convertx.png
+            - Excalidraw:
+                href: https://excalidraw.home.fullstackchef.dev
+                description: Whiteboard and diagrams
+                icon: excalidraw.png
+            - Gatus:
+                href: https://gatus.home.fullstackchef.dev
+                description: Status page (checks defined in Git)
+                icon: gatus.png
             - IT-Tools:
                 href: https://it-tools.home.fullstackchef.dev
                 description: Developer utilities
@@ -141,6 +149,10 @@ spec:
                 href: https://vaultwarden.home.fullstackchef.dev
                 description: Password manager
                 icon: vaultwarden.png
+            - Vikunja:
+                href: https://vikunja.home.fullstackchef.dev
+                description: Tasks and projects
+                icon: vikunja.png
 
         - Infrastructure:
             # Bare *.png names resolve against the dashboard-icons CDN, so the

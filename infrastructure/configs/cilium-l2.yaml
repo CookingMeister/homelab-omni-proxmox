@@ -16,7 +16,10 @@
 #   .23  vaultwarden
 #   .24  bentopdf
 #   .25  it-tools
-#   .26-.34  unallocated
+#   .26  vikunja
+#   .27  gatus
+#   .28  excalidraw
+#   .29-.34  unallocated
 apiVersion: cilium.io/v2
 kind: CiliumLoadBalancerIPPool
 metadata:

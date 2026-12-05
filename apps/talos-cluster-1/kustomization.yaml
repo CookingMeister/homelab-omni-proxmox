@@ -4,6 +4,8 @@ kind: Kustomization
 resources:
   - bentopdf
   - convertx
+  - excalidraw
+  - gatus
   - homepage
   - it-tools
   - linkding
@@ -12,3 +14,4 @@ resources:
   - termix
   - uptime-kuma
   - vaultwarden
+  - vikunja
