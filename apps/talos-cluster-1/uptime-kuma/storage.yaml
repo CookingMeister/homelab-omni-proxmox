@@ -29,3 +29,16 @@ spec:
     # zvol blocksize makes anything under 1Gi pointless.
     requests:
       storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: autokuma-lenovo1-state
+  namespace: uptime-kuma
+spec:
+  storageClassName: truenas-iscsi
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

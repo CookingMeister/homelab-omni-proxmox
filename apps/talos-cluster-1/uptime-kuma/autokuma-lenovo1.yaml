@@ -1,0 +1,73 @@
+---
+# A second AutoKuma that pushes the same ./monitors files to the independent
+# Uptime Kuma on the firewall host (LXC 200 on lenovo1, 192.168.0.50). That
+# Kuma keeps running and alerting if the cluster is down; this Deployment only
+# keeps its monitor list in step with Git while the cluster is up.
+# It has its own state volume and credentials: AutoKuma's database records
+# which monitors belong to one particular Kuma, so it must not be shared with
+# the in-cluster instance. Monitors created by hand in the lenovo1 UI (no
+# "AutoKuma" tag) are left alone.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: autokuma-lenovo1
+  namespace: uptime-kuma
+spec:
+  replicas: 1
+  # The sled database in /data is single-writer.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: autokuma-lenovo1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: autokuma-lenovo1
+    spec:
+      containers:
+        - name: autokuma
+          image: ghcr.io/bigboot/autokuma:2.0.0
+          env:
+            - name: AUTOKUMA__KUMA__URL
+              value: http://192.168.0.50:3001
+            - name: AUTOKUMA__KUMA__USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: autokuma-lenovo1-credentials
+                  key: username
+            - name: AUTOKUMA__KUMA__PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: autokuma-lenovo1-credentials
+                  key: password
+            - name: AUTOKUMA__STATIC_MONITORS
+              value: /monitors
+            - name: AUTOKUMA__FILES__FOLLOW_SYMLINKS
+              value: "true"
+            - name: AUTOKUMA__DATA_PATH
+              value: /data
+            - name: AUTOKUMA__DOCKER__ENABLED
+              value: "false"
+            - name: AUTOKUMA__KUBERNETES__ENABLED
+              value: "false"
+          volumeMounts:
+            - name: monitors
+              mountPath: /monitors
+              readOnly: true
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        # The same generated ConfigMap the in-cluster AutoKuma reads.
+        - name: monitors
+          configMap:
+            name: autokuma-monitors
+        - name: data
+          persistentVolumeClaim:
+            claimName: autokuma-lenovo1-state
