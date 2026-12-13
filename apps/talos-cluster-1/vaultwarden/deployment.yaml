@@ -39,7 +39,7 @@ spec:
         - name: vaultwarden
           # Same version bob ran, so the migrated database is not upgraded
           # during the move. Renovate bumps this tag afterwards.
-          image: vaultwarden/server:1.35.4
+          image: vaultwarden/server:1.37.5
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
