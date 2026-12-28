@@ -67,8 +67,8 @@ spec:
 
     storageClasses:
       - name: truenas-iscsi
-        # local-path stays the default until the apps are migrated and this has
-        # proven itself.
+        # No class is the cluster default, so every PVC has to name the one it
+        # wants.
         defaultClass: false
         reclaimPolicy: Delete
         volumeBindingMode: Immediate

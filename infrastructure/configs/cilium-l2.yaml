@@ -1,7 +1,7 @@
 ---
 # Pool of LAN addresses Cilium hands out to type=LoadBalancer services.
 # 192.168.0.15-34 is reserved outside the router's DHCP range.
-# Cluster nodes live at .77, .224 and .246, well clear of this block.
+# Cluster nodes live at .77, .78 and .79, well clear of this block.
 #
 # Allocation (pin an address with the annotation
 # `io.cilium/lb-ipam-ips: "192.168.0.x"` on the Service):
