@@ -18,12 +18,23 @@ spec:
     remediation:
       retries: 3
   upgrade:
+    # Server-side apply can't switch a live Deployment from RollingUpdate to
+    # Recreate: the old rollingUpdate defaults stay behind and Kubernetes
+    # rejects the result. Client-side apply clears them.
+    serverSideApply: disabled
     remediation:
       retries: 3
   values:
     # The image tag is left to the chart's appVersion, which this chart keeps in
     # step with upstream — unlike homepage, which needs its tag pinned by hand.
     # Renovate bumps the chart version above and the image follows.
+
+    controller:
+      # SQLite on a ReadWriteOnce volume: stop the old pod before starting the
+      # new one. The chart otherwise falls back to RollingUpdate, which can run
+      # both against the same database.
+      updateStrategy:
+        type: Recreate
 
     persistentVolumeClaim:
       # The claim is declared in storage.yaml on TrueNAS-backed iSCSI storage
