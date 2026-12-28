@@ -1,0 +1,81 @@
+---
+# Kubernetes never moves a running pod, so a rolling node restart leaves most
+# apps on whichever node came back first. This evicts a few pods from a crowded
+# node once a night so the scheduler can place them elsewhere.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: descheduler
+  namespace: kube-system
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: descheduler
+      # Keep the minor version in step with Kubernetes (0.37 = v1.37).
+      version: "0.37.0"
+      sourceRef:
+        kind: HelmRepository
+        name: descheduler
+        namespace: kube-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    kind: CronJob
+    schedule: "30 4 * * *"
+    timeZone: America/Halifax
+    successfulJobsHistoryLimit: 1
+    failedJobsHistoryLimit: 1
+    activeDeadlineSeconds: 300
+    cmdOptions:
+      v: 3
+      # Don't rely on dry-run here: a one-shot dry run can decide before its copy
+      # of the cluster has loaded and wrongly log "nothing to do". To preview, run
+      # the image locally with --dry-run and --descheduling-interval=10s.
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+    deschedulerPolicy:
+      # Each eviction restarts a single-replica app, so cap them per night.
+      maxNoOfPodsToEvictTotal: 8
+      profiles:
+        - name: spread-apps
+          pluginConfig:
+            - name: DefaultEvictor
+              args:
+                nodeFit: true
+                podProtections:
+                  # The emptyDir volumes here are only caches and scratch space.
+                  # Pods with PVCs are evictable by default; RWO iSCSI volumes
+                  # follow the pod, so SQLite stays single-writer.
+                  defaultDisabled:
+                    - PodsWithLocalStorage
+            - name: LowNodeUtilization
+              args:
+                # Compare pod counts, not CPU/memory requests: every node sits
+                # far below any useful CPU/memory threshold. Values are
+                # percentage points of the 110-pod limit either side of the
+                # average, so 4 is about 4 pods.
+                useDeviationThresholds: true
+                thresholds:
+                  pods: 4
+                targetThresholds:
+                  pods: 4
+                evictableNamespaces:
+                  exclude:
+                    - kube-system
+                    - flux-system
+                    - democratic-csi
+                    - local-path-storage
+          plugins:
+            balance:
+              enabled:
+                - LowNodeUtilization
