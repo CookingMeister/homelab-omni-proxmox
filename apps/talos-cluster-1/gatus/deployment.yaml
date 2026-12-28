@@ -68,8 +68,8 @@ spec:
               port: http
             initialDelaySeconds: 10
             periodSeconds: 60
-          # Nodes under-report memory to the scheduler because of Proxmox
-          # ballooning, so requests are declared. A Go binary running a few
+          # The scheduler places pods by their requests, not by actual use,
+          # so requests are declared. A Go binary running a few
           # dozen checks a minute needs very little.
           resources:
             requests:

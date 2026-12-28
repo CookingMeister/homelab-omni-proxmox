@@ -64,8 +64,8 @@ spec:
             tcpSocket:
               port: http
             periodSeconds: 30
-          # Nodes under-report memory to the scheduler because of Proxmox
-          # ballooning, so requests are declared. The limit leaves room for
+          # The scheduler places pods by their requests, not by actual use,
+          # so requests are declared. The limit leaves room for
           # LibreOffice and ffmpeg, which spike well above the idle footprint.
           resources:
             requests:

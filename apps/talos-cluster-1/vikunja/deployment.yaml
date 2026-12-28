@@ -90,9 +90,8 @@ spec:
               path: /api/v1/info
               port: http
             periodSeconds: 60
-          # Nodes under-report memory to the scheduler because of Proxmox
-          # ballooning, so requests are declared rather than left to whatever
-          # looks free.
+          # The scheduler places pods by their requests, not by actual use.
+          # Without requests it could overfill a node.
           resources:
             requests:
               cpu: 20m

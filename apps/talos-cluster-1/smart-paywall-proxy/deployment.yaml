@@ -63,9 +63,9 @@ spec:
               port: http
             initialDelaySeconds: 10
             periodSeconds: 30
-          # Nodes under-report memory to the scheduler because of Proxmox
-          # ballooning, so requests are declared rather than left to whatever
-          # looks free. Provider responses are capped at 5 MB in the app.
+          # The scheduler places pods by their requests, not by actual use.
+          # Without requests it could overfill a node. Provider
+          # responses are capped at 5 MB in the app.
           resources:
             requests:
               cpu: 50m

@@ -41,8 +41,8 @@ spec:
       # Deliberately NOT the cluster default. A volume from this class is a
       # directory on one node's OS disk: the pod is pinned to that node for life
       # and the data dies with it. A workload gets local storage only by naming
-      # this class, never by forgetting to name one. When democratic-csi lands,
-      # that becomes the default and nothing silently moves.
+      # this class. The truenas-iscsi class is not the default either, so a PVC
+      # that names no class stays Pending instead of landing somewhere unexpected.
       defaultClass: false
 
       # The provisioner cannot move a volume, so the scheduler must place the pod
@@ -62,9 +62,8 @@ spec:
       # renovate: image=docker.io/library/busybox
       tag: "1.38.0"
 
-    # Nodes under-report memory to the scheduler because of Proxmox ballooning,
-    # so every workload here declares what it needs rather than relying on
-    # whatever headroom appears to be free.
+    # The scheduler places pods by their requests, not by actual use, so every
+    # workload here declares what it needs.
     resources:
       requests:
         cpu: 10m

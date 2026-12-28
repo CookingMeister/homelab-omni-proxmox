@@ -53,8 +53,8 @@ spec:
               port: http
             initialDelaySeconds: 10
             periodSeconds: 60
-          # Nodes under-report memory to the scheduler because of Proxmox
-          # ballooning, so requests are declared. nginx serving static files
+          # The scheduler places pods by their requests, not by actual use,
+          # so requests are declared. nginx serving static files
           # needs very little; the heavy lifting happens in the browser.
           resources:
             requests:

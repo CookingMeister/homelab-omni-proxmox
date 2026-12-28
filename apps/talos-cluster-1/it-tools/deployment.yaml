@@ -82,8 +82,8 @@ spec:
               port: http
             initialDelaySeconds: 10
             periodSeconds: 60
-          # Nodes under-report memory to the scheduler because of Proxmox
-          # ballooning, so requests are declared. Static files need very little.
+          # The scheduler places pods by their requests, not by actual use,
+          # so requests are declared. Static files need very little.
           resources:
             requests:
               cpu: 10m
